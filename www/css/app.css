@@ -6,7 +6,7 @@ button { cursor: pointer; }
 #app { display: flex; flex-direction: column; height: 100%; padding-top: env(safe-area-inset-top); }
 .topbar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #0e1729; border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 600; letter-spacing: .3px; }
-.brand img { width: 30px; height: 30px; }
+.brand img { width: 34px; height: 34px; border-radius: 9px; }
 .brand b { color: var(--accent); }
 .gps { margin-left: auto; display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
 .gps i { width: 9px; height: 9px; border-radius: 50%; background: #475569; }
@@ -110,6 +110,7 @@ dialog [hidden] { display: none; }
 .welcome { position: fixed; inset: 0; z-index: 2000; background: radial-gradient(circle at 50% 0%, #12325a, var(--bg) 70%); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .welcome[hidden] { display: none; }
 .welcome-card { max-width: 420px; text-align: center; }
+.welcome-card .logo-big { border-radius: 28px; box-shadow: 0 10px 34px rgba(34, 211, 238, .25); }
 .welcome-card h1 { margin: 10px 0 4px; font-size: 34px; }
 .welcome-card h1 b { color: var(--accent); }
 .welcome-card ul { text-align: left; list-style: none; padding: 0; margin: 18px 0; line-height: 1.9; font-size: 15px; }

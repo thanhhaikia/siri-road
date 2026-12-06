@@ -19,6 +19,7 @@
 - `www/` – ứng dụng web (HTML/CSS/JS thuần, không cần build). Logic chính trong `www/js/`: `alerts.js` (bộ máy cảnh báo), `limits.js` (tốc độ theo TT 38/2024), `osm.js` (tải dữ liệu OpenStreetMap), `roads.js` (khớp vị trí với con đường), `location.js` (GPS / chạy nền / chạy thử), `app.js` (giao diện).
 - `android/` – dự án Android (Capacitor 6).
 - `tests/` – kiểm thử `node --test`.
+- `assets/logo-source.png` – logo Siri Nono gốc; chạy `python3 scripts/make-icons.py` (cần Pillow) để tạo lại icon web, icon Android và màn hình khởi động.
 
 ## Chạy và build
 ```bash

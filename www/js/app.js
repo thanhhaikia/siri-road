@@ -237,7 +237,12 @@ function initMap() {
 }
 function mapCenter() { if (!map) return null; const c = map.getCenter(); return { lat: c.lat, lon: c.lng }; }
 function setFollow(v) { follow = v; $('btnFollow').classList.toggle('on', v); if (v) updateMap(true); }
-let lastPoiDraw = 0;
+let poiDrawKey = '';
+const iconCache = {};
+function poiIcon(type) {
+  const t = POI_TYPES[type] || POI_TYPES.hazard;
+  return (iconCache[type] ??= L.divIcon({ className: 'poi', html: `<span style="background:${t.color}">${t.icon}</span>`, iconSize: [30, 30] }));
+}
 function updateMap(force = false) {
   if (!map || currentTab !== 'map') return;
   if (fix) {
@@ -246,12 +251,13 @@ function updateMap(force = false) {
     if (el) el.style.transform = `rotate(${fix.heading || 0}deg)`;
     if (follow) map.panTo([fix.lat, fix.lon], { animate: !force });
   }
-  if (!force && Date.now() - lastPoiDraw < 5000) return;
-  lastPoiDraw = Date.now();
+  const pois = allPois();
+  const key = `${osm.version}|${simulating}|${userPois.length}|${demoPois.length}|${pois.length}`;
+  if (!force && key === poiDrawKey) return;
+  poiDrawKey = key;
   poiLayer.clearLayers();
-  for (const p of allPois()) {
-    const t = POI_TYPES[p.type] || POI_TYPES.hazard;
-    const m = L.marker([p.lat, p.lon], { icon: L.divIcon({ className: 'poi', html: `<span style="background:${t.color}">${t.icon}</span>`, iconSize: [30, 30] }) });
+  for (const p of pois) {
+    const m = L.marker([p.lat, p.lon], { icon: poiIcon(p.type) });
     const src = p.source === 'osm' ? 'OpenStreetMap' : p.demo ? 'Chạy thử' : 'Bạn thêm';
     const del = p.source === 'user' ? `<br><button class="pop-del" data-id="${p.id}">Xóa điểm này</button>` : '';
     m.bindPopup(`<b>${poiLabel(p)}</b><br>${p.note ? escapeHtml(p.note) + '<br>' : ''}<small>${src}</small>${del}`);

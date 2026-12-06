@@ -79,3 +79,32 @@ test('police reports expire', () => {
   assert.ok(isExpired({ type: 'police', createdAt: 0 }, 5 * 3600e3));
   assert.ok(!isExpired({ type: 'speed_camera', createdAt: 0 }, 5 * 3600e3));
 });
+
+test('OSM areas are merged once and de-duplicated; roads carry bounding boxes', async () => {
+  const { OsmData, parseOverpass } = await import('../www/js/osm.js');
+  const json = { elements: [
+    { type: 'way', id: 1, tags: { highway: 'primary', maxspeed: '60' }, geometry: [{ lat: 21, lon: 105.8 }, { lat: 21.01, lon: 105.8 }] },
+    { type: 'node', id: 7, lat: 21.005, lon: 105.8, tags: { highway: 'speed_camera', maxspeed: '50' } },
+  ] };
+  const data = parseOverpass(json);
+  assert.deepEqual(data.roads[0].bbox, { minLat: 21, maxLat: 21.01, minLon: 105.8, maxLon: 105.8 });
+  const osm = new OsmData();
+  osm.areas.push({ center: { lat: 21, lon: 105.8 }, radius: 2000, ...data }, { center: { lat: 21.01, lon: 105.8 }, radius: 1200, ...parseOverpass(json) });
+  assert.ok(osm.covered({ lat: 21.005, lon: 105.8 }));
+  assert.ok(!osm.covered({ lat: 21.05, lon: 105.8 }));
+  osm.rebuild();
+  assert.equal(osm.roads.length, 1);
+  assert.equal(osm.pois.length, 1);
+  assert.equal(osm.pois[0].limit, 50);
+  assert.equal(osm.version, 1);
+});
+
+test('road matching skips roads whose bounding box is far away', async () => {
+  const { matchRoad } = await import('../www/js/roads.js');
+  const near = { id: 'near', tags: { highway: 'primary' }, pts: [{ lat: 21, lon: 105.8 }, { lat: 21.01, lon: 105.8 }] };
+  const far = { id: 'far', tags: { highway: 'primary' }, pts: [{ lat: 22, lon: 106 }, { lat: 22.01, lon: 106 }] };
+  const m = matchRoad([far, near], { lat: 21.005, lon: 105.80005 }, 0);
+  assert.equal(m.road.id, 'near');
+  assert.ok(far.bbox, 'bbox computed lazily for roads without one');
+  assert.equal(matchRoad([far], { lat: 21.005, lon: 105.8 }, 0), null);
+});

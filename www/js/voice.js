@@ -8,6 +8,7 @@ let queue = Promise.resolve();
 let rate = 1;
 let lastText = '';
 let lastAt = 0;
+let generation = 0;
 
 export function setRate(r) { rate = r; }
 
@@ -17,8 +18,9 @@ export function speak(text, { priority = false } = {}) {
   lastText = text; lastAt = now;
   const tts = native();
   if (tts) {
-    if (priority) { queue = Promise.resolve(); tts.stop().catch(() => {}); }
-    queue = queue.then(() => tts.speak({ text, lang: 'vi-VN', rate, pitch: 1, volume: 1, category: 'playback' })).catch(() => {});
+    if (priority) { generation++; queue = Promise.resolve(); tts.stop().catch(() => {}); }
+    const gen = generation;
+    queue = queue.then(() => (gen === generation ? tts.speak({ text, lang: 'vi-VN', rate, pitch: 1, volume: 1, category: 'playback' }) : null)).catch(() => {});
     return;
   }
   if (!('speechSynthesis' in window)) return;
