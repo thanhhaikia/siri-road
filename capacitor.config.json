@@ -1,0 +1,6 @@
+{
+  "appId": "com.thanhhaikia.siriroad",
+  "appName": "SiriRoad",
+  "webDir": "www",
+  "android": { "useLegacyBridge": true, "allowMixedContent": false }
+}

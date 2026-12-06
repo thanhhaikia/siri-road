@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SiriRoad</string>
+    <string name="title_activity_main">SiriRoad</string>
+    <string name="package_name">com.thanhhaikia.siriroad</string>
+    <string name="custom_url_scheme">com.thanhhaikia.siriroad</string>
+    <string name="capacitor_background_geolocation_notification_channel_name">Cảnh báo khi chạy nền</string>
+</resources>

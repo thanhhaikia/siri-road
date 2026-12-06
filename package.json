@@ -1,0 +1,27 @@
+{
+  "name": "siri-road",
+  "version": "1.0.0",
+  "description": "SiriRoad – cảnh báo tốc độ, camera và điểm nguy hiểm giao thông (Android, Capacitor).",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs 8080",
+    "test": "node --test tests/*.test.mjs",
+    "sync": "cap sync android",
+    "apk": "cap sync android && cd android && ./gradlew assembleRelease"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@capacitor-community/background-geolocation": "1.2.26",
+    "@capacitor-community/keep-awake": "5.0.1",
+    "@capacitor-community/text-to-speech": "4.1.1",
+    "@capacitor/android": "6.2.3",
+    "@capacitor/app": "6.0.3",
+    "@capacitor/core": "6.2.3",
+    "@capacitor/filesystem": "6.0.3",
+    "leaflet": "1.9.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.3"
+  }
+}

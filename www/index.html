@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#0b1220">
+  <title>SiriRoad – Cảnh báo giao thông</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand"><img src="icon.svg" alt=""><span>Siri<b>Road</b></span></div>
+      <div class="gps" id="gps"><i></i><span>GPS tắt</span></div>
+      <button class="btn-start" id="btnStart">Bắt đầu</button>
+    </header>
+
+    <main>
+      <section class="screen active" id="screen-drive">
+        <div class="flash" id="flash"></div>
+        <div class="dash">
+          <div class="speedo" id="speedo">
+            <svg viewBox="0 0 200 200">
+              <circle class="track" cx="100" cy="100" r="88"/>
+              <circle class="bar" id="speedBar" cx="100" cy="100" r="88"/>
+            </svg>
+            <div class="speed-val"><b id="speed">0</b><small>km/h</small></div>
+          </div>
+          <div class="limit-box">
+            <div class="limit-sign" id="limitSign"><span id="limit">--</span></div>
+            <small id="limitSrc">Chưa có dữ liệu</small>
+          </div>
+        </div>
+        <div class="road" id="road">Chưa xác định đường</div>
+
+        <div class="next" id="next">
+          <div class="next-icon" id="nextIcon">✓</div>
+          <div class="next-body">
+            <b id="nextLabel">Không có cảnh báo phía trước</b>
+            <div class="next-bar"><i id="nextBar"></i></div>
+          </div>
+          <div class="next-dist" id="nextDist"></div>
+        </div>
+
+        <div class="stats">
+          <div><small>Quãng đường</small><b id="stDist">0 km</b></div>
+          <div><small>Thời gian</small><b id="stTime">00:00</b></div>
+          <div><small>Tối đa</small><b id="stMax">0</b></div>
+          <div><small>Vượt tốc</small><b id="stOver">0</b></div>
+        </div>
+
+        <div class="quick">
+          <span>Báo nhanh tại vị trí này:</span>
+          <div class="quick-btns" id="quickBtns"></div>
+        </div>
+        <div class="row-btns">
+          <button class="ghost" id="btnHud">🔆 Chế độ HUD</button>
+          <button class="ghost" id="btnDemo">▶ Chạy thử</button>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-map">
+        <div id="map"></div>
+        <div class="map-tools">
+          <button id="btnFollow" class="round on" title="Theo vị trí">◎</button>
+          <button id="btnAddHere" class="round" title="Thêm điểm">＋</button>
+        </div>
+        <div class="map-hint">Nhấn giữ trên bản đồ để thêm điểm cảnh báo</div>
+      </section>
+
+      <section class="screen scroll" id="screen-trips">
+        <h2>Điểm cảnh báo của tôi</h2>
+        <p class="muted">Điểm bạn tự thêm hoặc báo nhanh. Dữ liệu OpenStreetMap được tải tự động khi có mạng.</p>
+        <div class="row-btns">
+          <button class="ghost" id="btnExport">⬇ Xuất file</button>
+          <label class="ghost file">⬆ Nhập file<input type="file" id="fileImport" accept=".json,application/json"></label>
+        </div>
+        <ul class="list" id="poiList"></ul>
+        <h2>Lịch sử hành trình</h2>
+        <ul class="list" id="tripList"></ul>
+        <button class="ghost danger" id="btnClearTrips">Xóa lịch sử</button>
+      </section>
+
+      <section class="screen scroll" id="screen-settings">
+        <h2>Cài đặt</h2>
+        <label class="field">Loại phương tiện<select id="setVehicle"></select></label>
+        <label class="field">Cho phép vượt (km/h) trước khi cảnh báo
+          <select id="setTolerance"><option value="0">0</option><option value="3">3</option><option value="5">5</option><option value="10">10</option></select></label>
+        <label class="field">Báo trước điểm cảnh báo
+          <select id="setWarnDistance"><option value="300">300 m</option><option value="500">500 m</option><option value="800">800 m</option><option value="1000">1 km</option></select></label>
+        <label class="field">Tốc độ mặc định khi không có dữ liệu
+          <select id="setFallback"><option value="0">Không cảnh báo</option><option value="40">40 km/h</option><option value="50">50 km/h</option><option value="60">60 km/h</option><option value="70">70 km/h</option><option value="80">80 km/h</option><option value="90">90 km/h</option></select></label>
+        <label class="field">Tốc độ đọc
+          <select id="setRate"><option value="0.85">Chậm</option><option value="1">Bình thường</option><option value="1.2">Nhanh</option></select></label>
+        <label class="toggle"><input type="checkbox" id="setVoice"> Giọng nói tiếng Việt</label>
+        <label class="toggle"><input type="checkbox" id="setBeep"> Tiếng bíp khi vượt tốc độ</label>
+        <label class="toggle"><input type="checkbox" id="setKeepAwake"> Giữ màn hình luôn sáng</label>
+        <label class="toggle"><input type="checkbox" id="setBackground"> Cảnh báo cả khi tắt màn hình / chạy nền</label>
+        <label class="toggle"><input type="checkbox" id="setOsm"> Tải tốc độ & camera từ OpenStreetMap</label>
+        <label class="toggle"><input type="checkbox" id="setMirror"> HUD phản chiếu (đặt điện thoại dưới kính lái)</label>
+        <button class="ghost" id="btnTestVoice">🔊 Thử giọng nói</button>
+        <div class="about">
+          <b>SiriRoad 1.0</b> – cảnh báo tốc độ, camera, CSGT và điểm nguy hiểm.<br>
+          Tốc độ mặc định theo Thông tư 38/2024/TT-BGTVT. Dữ liệu bản đồ © OpenStreetMap contributors.<br>
+          Ứng dụng chỉ mang tính hỗ trợ – luôn tuân thủ biển báo và hiệu lệnh thực tế trên đường.
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabs">
+      <button data-tab="drive" class="active"><span>🚗</span>Lái xe</button>
+      <button data-tab="map"><span>🗺️</span>Bản đồ</button>
+      <button data-tab="trips"><span>📍</span>Dữ liệu</button>
+      <button data-tab="settings"><span>⚙️</span>Cài đặt</button>
+    </nav>
+  </div>
+
+  <div class="hud" id="hud" hidden>
+    <div class="hud-inner" id="hudInner">
+      <div class="hud-speed" id="hudSpeed">0</div>
+      <div class="hud-row"><span class="hud-limit" id="hudLimit">--</span><span id="hudNext"></span></div>
+    </div>
+    <button class="hud-close" id="hudClose">✕</button>
+  </div>
+
+  <dialog id="dlgPoi">
+    <form method="dialog" id="formPoi">
+      <h3>Thêm điểm cảnh báo</h3>
+      <label class="field">Loại<select id="poiType"></select></label>
+      <label class="field" id="poiLimitWrap">Giới hạn tốc độ
+        <select id="poiLimit"><option value="">Không rõ</option><option>30</option><option>40</option><option>50</option><option>60</option><option>70</option><option>80</option><option>90</option><option>100</option><option>120</option></select></label>
+      <label class="toggle" id="poiDirWrap"><input type="checkbox" id="poiDir" checked> Chỉ cảnh báo theo hướng đang đi</label>
+      <label class="field">Ghi chú<input id="poiNote" maxlength="80" placeholder="VD: Cầu Thanh Trì chiều đi Hà Nội"></label>
+      <div class="row-btns"><button value="cancel" class="ghost">Hủy</button><button value="ok" class="primary" id="poiSave">Lưu</button></div>
+    </form>
+  </dialog>
+
+  <div class="welcome" id="welcome" hidden>
+    <div class="welcome-card">
+      <img src="icon.svg" alt="" width="84" height="84">
+      <h1>Siri<b>Road</b></h1>
+      <p>Trợ lý cảnh báo giao thông bằng giọng nói tiếng Việt</p>
+      <ul>
+        <li>🚀 Đo tốc độ bằng GPS, cảnh báo khi chạy quá tốc độ</li>
+        <li>📷 Báo trước camera, CSGT, điểm đen, trạm thu phí</li>
+        <li>⛔ Tốc độ giới hạn theo bản đồ và Thông tư 38/2024</li>
+        <li>🔆 Chế độ HUD hắt kính lái, chạy nền khi tắt màn hình</li>
+      </ul>
+      <p class="muted">Cần quyền vị trí. Ứng dụng chỉ hỗ trợ, luôn tuân thủ biển báo thực tế.</p>
+      <button class="primary big" id="btnWelcome">Bắt đầu sử dụng</button>
+    </div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="vendor/capacitor.js"></script>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
